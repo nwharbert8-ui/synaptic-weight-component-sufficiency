@@ -52,6 +52,15 @@ CV_FOLDS = 5
 MIN_EVENTS_FOR_NOISE = 5
 MIN_PAIR_N_FOR_KRUSKAL = 8
 
+# Physiological floor on postsynaptic potential amplitude. A small number of entries carry fitted
+# amplitudes down to 1e-16 V, which is roughly ten orders of magnitude below any real synaptic
+# response and reflects failed curve fits rather than measurement. Because the analysis is
+# conducted in log units, such entries inflate the total variance substantially. Excluding them is
+# a preprocessing step, not a selection on the hypothesis: they are removed for being unphysical,
+# not for being unexplained. The number excluded and the effect of not excluding them are both
+# reported.
+AMPLITUDE_FLOOR_V = 1e-6
+
 DB_URL = "https://allen-synphys.s3-us-west-2.amazonaws.com/synphys_r2.1_small.sqlite"
 DB_PATH = os.path.join("data", "synphys_r2.1_small.sqlite")
 OUT_DIR = "results"
@@ -116,6 +125,12 @@ def load_synapses(connection):
     """ % (dynamics_cols, intrinsic_pre, intrinsic_post)
     frame = pd.read_sql_query(query, connection)
     frame = frame[frame.psp_amplitude.notna() & (frame.psp_amplitude.abs() > 0)].copy()
+    n_before = len(frame)
+    unphysical = (frame.psp_amplitude.abs() < AMPLITUDE_FLOOR_V).sum()
+    frame = frame[frame.psp_amplitude.abs() >= AMPLITUDE_FLOOR_V].copy()
+    print("excluded %d of %d entries (%.2f%%) with fitted amplitude below %.0e V "
+          "as unphysical fit failures" % (unphysical, n_before, 100 * unphysical / n_before,
+                                          AMPLITUDE_FLOOR_V))
     frame["log_amplitude"] = np.log10(frame.psp_amplitude.abs())
     for column in ["pre_cre", "post_cre", "pre_layer", "post_layer", "synapse_type"]:
         frame[column + "_code"] = frame[column].astype("category").cat.codes.astype(float)
@@ -167,7 +182,8 @@ def measurement_error_share(connection):
            FROM dynamics""", connection)
     frame = frame[
         frame.amplitude.notna() & frame.sd.notna() & frame.n_events.notna()
-        & (frame.n_events >= MIN_EVENTS_FOR_NOISE) & (frame.amplitude.abs() > 0)
+        & (frame.n_events >= MIN_EVENTS_FOR_NOISE)
+        & (frame.amplitude.abs() >= AMPLITUDE_FLOOR_V)
     ]
     amplitude = frame.amplitude.abs().values
     standard_error = frame.sd.values / np.sqrt(frame.n_events.values)

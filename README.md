@@ -24,11 +24,12 @@ It runs five tests on the Allen Institute Synaptic Physiology dataset:
 
 ## Key findings
 
-- Release-site count alone explains approximately **7%** of the variance in synaptic strength.
-- The fine transcriptomic subclass of both partner neurons explains approximately **12%**. Adding cortical layer, intersomatic distance and thirteen intrinsic electrophysiological properties per cell does not improve on subclass alone.
+- Release-site count alone explains approximately **10%** of the variance in synaptic strength.
+- Everything measurable independently about the two partner neurons (fine transcriptomic subclass, cortical layer, intersomatic distance, thirteen intrinsic electrophysiological properties each) explains between **11% and 22%**, leaving three quarters to nine tenths unaccounted for.
 - Cell subclass shifts the population average strongly (Kruskal-Wallis p ~ 1e-26) while predicting an individual connection poorly. Categorical component identity describes populations, not connections.
-- Measurement error accounts for approximately **1.7%** of total variance, so roughly **98%** of the variance is genuine synapse-to-synapse biology rather than recording noise.
-- Stacking every measurable quantity, including quantal parameters that are estimated from the same recordings and therefore inflate the estimate, still leaves about **half** the variance unexplained.
+- Measurement error accounts for approximately **1.8%** of total variance, so roughly **98%** of the variance is genuine synapse-to-synapse biology rather than recording noise.
+- Models that include the quantal parameters reach higher values, but those parameters are fitted to the same recordings as the outcome, so such models describe the synapse using measurements of the synapse rather than predicting a connection from its parts.
+- 14 entries (0.67%) with fitted amplitudes as low as 1e-16 V are excluded as unphysical fit failures. This is documented in the code and materially affects the variance, so it is stated rather than silently applied.
 
 Unexplained variance is not the same as information. These results establish that room exists for an account in which weight is not reducible to a count. They do not establish what occupies that room. See the preprint's Limitations section.
 
