@@ -21,6 +21,7 @@ It runs five tests on the Allen Institute Synaptic Physiology dataset:
 | C | Does cell subclass shift the population average while failing to predict an individual connection? |
 | D | What share of the unexplained variance is measurement error rather than biology? |
 | E | Does everything measurable, stacked together, close the gap? |
+| F | Do the same predictors succeed on a target they should predict, and does fixing both cells' identity narrow the spread? |
 
 ## Key findings
 
@@ -30,6 +31,8 @@ It runs five tests on the Allen Institute Synaptic Physiology dataset:
 - Measurement error accounts for approximately **1.8%** of total variance, so roughly **98%** of the variance is genuine synapse-to-synapse biology rather than recording noise.
 - Models that include the quantal parameters reach higher values, but those parameters are fitted to the same recordings as the outcome, so such models describe the synapse using measurements of the synapse rather than predicting a connection from its parts.
 - 14 entries (0.67%) with fitted amplitudes as low as 1e-16 V are excluded as unphysical fit failures. This is documented in the code and materially affects the variance, so it is stated rather than silently applied.
+- **Model-free control:** among 336 connections between two parvalbumin interneurons, where the identity of both cells is fixed, strength still spans **4.0-fold** across the interquartile range, against 4.3-fold for all 2,082 connections pooled. Fixing both partners' identity removes almost none of the variation, and this requires no model.
+- **Honest negative:** the same predictors applied to each neuron's own intrinsic properties give a median cross-validated R2 of only 0.036, *lower* than for synaptic strength. Cell subclass is a weak predictor of continuous physiology generally, so the low value for synaptic strength is **not** distinctively low. This is reported in the preprint's Limitations rather than omitted.
 
 Unexplained variance is not the same as information. These results establish that room exists for an account in which weight is not reducible to a count. They do not establish what occupies that room. See the preprint's Limitations section.
 
@@ -44,6 +47,7 @@ Dataset reference: Campagnola L, Seeman SC, Chartrand T, Kim L, Hoggarth A, Gaml
 ```bash
 pip install -r requirements.txt
 python synaptic_weight_component_sufficiency.py
+python component_control_benchmark.py
 ```
 
 One command, no manual steps. The database downloads on first run and is cached in `data/`. Outputs are written to `results/`. Random seed is fixed at 42 and all variance-explained values are five-fold cross-validated, so they reflect out-of-sample prediction rather than model fit.
