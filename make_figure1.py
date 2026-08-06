@@ -58,7 +58,7 @@ def main():
     ax.set_ylabel("Number of connections")
     ax.set_title("a   Measured synaptic strength (n = %d)" % len(log_amplitude), loc="left",
                  fontweight="bold")
-    ax.text(0.97, 0.93, "interquartile range\nspans %.0f-fold" % (10 ** (q75 - q25)),
+    ax.text(0.97, 0.93, "interquartile range\nspans %.1f-fold" % (10 ** (q75 - q25)),
             transform=ax.transAxes, ha="right", va="top", fontsize=10,
             bbox=dict(boxstyle="round,pad=0.4", facecolor="white", edgecolor=GREY))
 
