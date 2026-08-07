@@ -111,12 +111,11 @@ def main():
                 markeredgewidth=0)
     ax.set_yticklabels(order, fontsize=9)
     ax.set_xlabel("Synaptic strength, log$_{10}$ |PSP amplitude| (V)")
-    ax.set_title("c   Subclass shifts the average, not the individual", loc="left",
-                 fontweight="bold")
     kruskal = results["test_C_kruskal"]
-    ax.text(0.02, 0.03, "Kruskal-Wallis across subclass pairs\nH = %.1f, p = %.1e"
-            % (kruskal["H"], kruskal["p"]), transform=ax.transAxes, fontsize=9.5,
-            bbox=dict(boxstyle="round,pad=0.4", facecolor="white", edgecolor=GREY))
+    ax.set_title("c   Subclass shifts the average, not the individual\n"
+                 "     Kruskal-Wallis across subclass pairs: H = %.1f, p = %.1e"
+                 % (kruskal["H"], kruskal["p"]), loc="left", fontweight="bold")
+    ax.margins(y=0.03)
 
     # ---------- (d) variance decomposition ----------
     ax = axes[1, 1]
